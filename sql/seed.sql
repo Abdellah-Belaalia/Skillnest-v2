@@ -218,7 +218,6 @@ VALUES
         12.0,
         399.00,
         DEFAULT,
-        0,
         'brouillon',
         DEFAULT,
         3
@@ -271,7 +270,6 @@ VALUES
         20.0,
         499.00,
         DEFAULT,
-        0,
         'brouillon',
         NULL,
         4
