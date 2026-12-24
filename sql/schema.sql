@@ -32,7 +32,6 @@ CREATE TABLE
             note_cours >= 0
             AND note_cours <= 5
         ),
-        nombre_inscrit INT NOT NULL DEFAULT 0 CHECK (nombre_inscrit >= 0),
         etat ENUM ('publie', 'brouillon') NOT NULL DEFAULT 'brouillon',
         date_publication DATE NULL,
         catégorie_id INT NOT NULL,

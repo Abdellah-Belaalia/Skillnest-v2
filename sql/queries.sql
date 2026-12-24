@@ -151,7 +151,7 @@ MAX(prix) AS prix_MAX, MIN(CASE WHEN prix > 0 THEN prix END) AS prix_MIN,
 -- -- le total des inscrits et le chiffre d'affaires théorique (prix × inscrits)
 -- -- --------------------------------------------------------------------------
 
-SUM(nombre_inscrit) AS total_inscrit, SUM(nombre_inscrit * prix) AS chiffre_affaire FROM courses;
+SUM(e.enroll_id) AS total_inscrit, COALESCE(SUM(c.prix),0) AS chiffre_affaire FROM enrollments INNER JOIN courses c ON e.cours_id = c.cours_id;
 
 -- -- 
 -- -- 2
@@ -167,10 +167,50 @@ SELECT niveau, COUNT(*) AS nombre_cours FROM courses GROUP BY niveau;
 -- -- -- les inscrits par formateur du plus au moins suivi
 -- -- -- --------------------------------------------------
 
-SELECT formateur, SUM(nombre_inscrit) AS total_inscrit FROM courses GROUP BY formateur ORDER BY total_inscrit DESC;
+SELECT formateur, SUM(e.enroll_id) AS total_inscrit FROM courses GROUP BY formateur ORDER BY total_inscrit DESC;
 
 -- -- -- ---------------------------------------------
 -- -- -- les formateurs ayant publié au moins 3 cours,
 -- -- -- ---------------------------------------------
 
 SELECT formateur, COUNT(*) AS total_cours FROM courses WHERE etat = 'publie' GROUP BY formateur HAVING COUNT(*) >= 3;
+
+-- -- Jour 3 
+
+-- -- ----------
+-- -- Cours publiés avec le nom de leur catégorie (INNER JOIN 2 tables)
+-- -- ----------
+
+SELECT c.cours_id, c.titre, c.niveau, c.prix, cat.nom AS catégorie FROM courses c INNER JOIN catégories cat ON c.catégorie_id = cat.catégorie_id WHERE c.etat = 'publie' ORDER BY c.titre;
+
+-- -- ----------
+-- -- Les leçons d'un cours dans l'ordre (ex: cours_id = 1)
+-- -- ----------
+
+SELECT l.position, l.titre, l.duree_lecon FROM lessons l WHERE l.cours_id = 1 ORDER BY l.position;
+
+-- -- ----------
+-- -- Liste des cours d'un apprenant avec sa progression (INNER JOIN 3 tables)
+-- -- ----------
+
+SELECT u.nom AS apprenant, c.titre AS cours, e.date_inscription, e.progression FROM enrollments e INNER JOIN users u ON e.user_id = u.user_id INNER JOIN courses c ON e.cours_id = c.cours_id WHERE u.email LIKE 'amina%' ORDER BY e.date_inscription DESC;
+
+-- -- ----------
+-- -- Nombre d'inscrits par cours (0 compris)
+-- -- ----------
+
+SELECT c.cours_id, c.titre, COUNT(e.enroll_id) AS nb_inscrit FROM courses c LEFT JOIN enrollments e ON e.cours_id = c.cours_id GROUP BY c.cours_id, c.titre ORDER BY nb_inscrit DESC, c.cours_id;
+
+-- -- ----------
+-- -- Durée totale des leçons de chaque cours (en minutes)
+-- -- ----------
+
+SELECT c.cours_id, c.titre, COALESCE(SUM(l.duree_lecon), 0) AS duree_enMin FROM courses c LEFT JOIN lessons l ON l.cours_id = c.cours_id GROUP BY c.cours_id, c.titre ORDER BY duree_enMin DESC;
+
+-- -- ----------
+-- -- Apprenants inscrits à au moins 2 cours
+-- -- ----------
+
+SELECT u.user_id, u.nom, COUNT(e.enroll_id) AS nb_cours FROM users u INNER JOIN enrollments e ON e.user_id = u.user_id GROUP BY u.user_id, u.nom HAVING COUNT(e.enroll_id) >= 2 ORDER BY nb_cours DESC;
+
+

@@ -48,7 +48,6 @@ INSERT INTO
         duree_heure,
         prix,
         note_cours,
-        nombre_inscrit,
         etat,
         date_publication,
         catégorie_id
@@ -63,7 +62,6 @@ VALUES
         12.00,
         0.00,
         4.6,
-        1840,
         'publie',
         '2026-07-03',
         1
@@ -77,7 +75,6 @@ VALUES
         20.0,
         299.00,
         4.7,
-        1260,
         'publie',
         '2026-07-03',
         1
@@ -91,7 +88,6 @@ VALUES
         25.5,
         449.00,
         4.5,
-        620,
         'publie',
         '2026-09-10',
         1
@@ -105,7 +101,6 @@ VALUES
         30.0,
         549.00,
         4.4,
-        310,
         'publie',
         '2026-10-05',
         1
@@ -119,7 +114,6 @@ VALUES
         15.0,
         0.00,
         4.3,
-        980,
         'publie',
         '2026-08-12',
         1
@@ -133,7 +127,6 @@ VALUES
         14.0,
         0.00,
         4.8,
-        2100,
         'publie',
         '2026-06-28',
         2
@@ -147,7 +140,6 @@ VALUES
         28.0,
         499.00,
         4.6,
-        740,
         'publie',
         '2026-08-20',
         2
@@ -161,7 +153,6 @@ VALUES
         35.0,
         649.00,
         4.5,
-        270,
         'publie',
         '2026-11-02',
         2
@@ -175,7 +166,6 @@ VALUES
         10.0,
         199.00,
         4.2,
-        430,
         'publie',
         '2026-09-25',
         2
@@ -189,7 +179,6 @@ VALUES
         10.0,
         249.00,
         4.5,
-        890,
         'publie',
         '2026-07-18',
         3
@@ -203,7 +192,6 @@ VALUES
         16.0,
         349.00,
         4.6,
-        560,
         'publie',
         '2026-10-14',
         3
@@ -217,7 +205,6 @@ VALUES
         18.0,
         449.00,
         DEFAULT,
-        45,
         'publie',
         '2026-12-01',
         3
@@ -245,7 +232,6 @@ VALUES
         12.0,
         0.00,
         4.4,
-        1520,
         'publie',
         '2026-07-27',
         4
@@ -259,7 +245,6 @@ VALUES
         14.0,
         299.00,
         4.3,
-        410,
         'publie',
         '2026-09-03',
         4
@@ -273,7 +258,6 @@ VALUES
         11.0,
         199.00,
         4.1,
-        650,
         'publie',
         '2026-10-21',
         4
@@ -301,7 +285,6 @@ VALUES
         24.0,
         299.00,
         4.5,
-        780,
         'publie',
         '2026-08-05',
         5
@@ -315,7 +298,6 @@ VALUES
         16.0,
         349.00,
         4.2,
-        190,
         'publie',
         '2026-09-17',
         5
@@ -329,7 +311,6 @@ VALUES
         15.0,
         299.00,
         NULL,
-        0,
         'brouillon',
         NULL,
         5
@@ -343,7 +324,6 @@ VALUES
         8.0,
         0.00,
         4.0,
-        1310,
         'publie',
         '2026-11-12',
         5
@@ -357,7 +337,6 @@ VALUES
         8.0,
         199.00,
         4.5,
-        870,
         'publie',
         '2026-08-30',
         6
@@ -371,7 +350,6 @@ VALUES
         22.0,
         449.00,
         4.3,
-        240,
         'publie',
         '2026-10-28',
         6
@@ -385,7 +363,6 @@ VALUES
         40.0,
         699.00,
         NULL,
-        0,
         'brouillon',
         NULL,
         6
@@ -399,7 +376,6 @@ VALUES
         18.0,
         549.00,
         4.4,
-        150,
         'publie',
         '2026-11-24',
         6
@@ -412,25 +388,53 @@ VALUES
     (
         'Admin SkillNest',
         'admin@skillnest.ma',
-        'HASH_ICI',
+        '$2y$10$IM72uOZJF83aDObmPKapruDg6KeVZ5KPEulFBIIUYhMxjZ6R0g182',
         'admin'
     );
 
 INSERT INTO
     users (nom, email, password_hash)
 VALUES
-    ('Amina Benali', 'amina@skillnest.ma', 'HASH_ICI'),
+    (
+        'Amina Benali',
+        'amina@skillnest.ma',
+        '$2y$10$EqEDDj6DxshkJJ4oMEye6eLpoOktKXgh7bYGUpA2OK1mOLbBQvGwe'
+    ),
     (
         'Youssef Elami',
         'youssef@skillnest.ma',
-        'HASH_ICI'
+        '$2y$10$EqEDDj6DxshkJJ4oMEye6eLpoOktKXgh7bYGUpA2OK1mOLbBQvGwe'
     ),
-    ('Salma Idrissi', 'salma@skillnest.ma', 'HASH_ICI'),
-    ('Karim Tazi', 'karim@skillnest.ma', 'HASH_ICI'),
-    ('Nadia Berrada', 'nadia@skillnest.ma', 'HASH_ICI'),
-    ('Omar Chraibi', 'omar@skillnest.ma', 'HASH_ICI'),
-    ('Imane Alaoui', 'imane@skillnest.ma', 'HASH_ICI'),
-    ('Mehdi Fassi', 'mehdi@skillnest.ma', 'HASH_ICI');
+    (
+        'Salma Idrissi',
+        'salma@skillnest.ma',
+        '$2y$10$EqEDDj6DxshkJJ4oMEye6eLpoOktKXgh7bYGUpA2OK1mOLbBQvGwe'
+    ),
+    (
+        'Karim Tazi',
+        'karim@skillnest.ma',
+        '$2y$10$EqEDDj6DxshkJJ4oMEye6eLpoOktKXgh7bYGUpA2OK1mOLbBQvGwe'
+    ),
+    (
+        'Nadia Berrada',
+        'nadia@skillnest.ma',
+        '$2y$10$EqEDDj6DxshkJJ4oMEye6eLpoOktKXgh7bYGUpA2OK1mOLbBQvGwe'
+    ),
+    (
+        'Omar Chraibi',
+        'omar@skillnest.ma',
+        '$2y$10$EqEDDj6DxshkJJ4oMEye6eLpoOktKXgh7bYGUpA2OK1mOLbBQvGwe'
+    ),
+    (
+        'Imane Alaoui',
+        'imane@skillnest.ma',
+        '$2y$10$EqEDDj6DxshkJJ4oMEye6eLpoOktKXgh7bYGUpA2OK1mOLbBQvGwe'
+    ),
+    (
+        'Mehdi Fassi',
+        'mehdi@skillnest.ma',
+        ' $2y$10$IM72uOZJF83aDObmPKapruDg6KeVZ5KPEulFBIIUYhMxjZ6R0g182'
+    );
 
 INSERT INTO
     lessons (cours_id, titre, position, duree_lecon)
