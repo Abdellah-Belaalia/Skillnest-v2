@@ -2,7 +2,8 @@
 -- ----------------------------------------------
 -- Insérer 6 catégories
 -- ----------------------------------------------
-SET NAMES utf8mb4;
+SET
+    NAMES utf8mb4;
 
 USE skillnest_db;
 
@@ -403,3 +404,76 @@ VALUES
         '2026-11-24',
         6
     );
+
+-- Jour 2
+INSERT INTO
+    users (nom, email, password_hash, role_user)
+VALUES
+    (
+        'Admin SkillNest',
+        'admin@skillnest.ma',
+        'HASH_ICI',
+        'admin'
+    );
+
+INSERT INTO
+    users (nom, email, password_hash)
+VALUES
+    ('Amina Benali', 'amina@skillnest.ma', 'HASH_ICI'),
+    (
+        'Youssef Elami',
+        'youssef@skillnest.ma',
+        'HASH_ICI'
+    ),
+    ('Salma Idrissi', 'salma@skillnest.ma', 'HASH_ICI'),
+    ('Karim Tazi', 'karim@skillnest.ma', 'HASH_ICI'),
+    ('Nadia Berrada', 'nadia@skillnest.ma', 'HASH_ICI'),
+    ('Omar Chraibi', 'omar@skillnest.ma', 'HASH_ICI'),
+    ('Imane Alaoui', 'imane@skillnest.ma', 'HASH_ICI'),
+    ('Mehdi Fassi', 'mehdi@skillnest.ma', 'HASH_ICI');
+
+INSERT INTO
+    lessons (cours_id, titre, position, duree_lecon)
+VALUES
+    (1, 'Introduction et objectifs', 1, 15),
+    (1, 'Bases fondamentales', 2, 30),
+    (1, 'Projet pratique', 3, 45),
+    (2, 'Découverte de l''outil', 1, 20),
+    (2, 'Concepts intermédiaires', 2, 35),
+    (2, 'Cas concret', 3, 40),
+    (3, 'Installation et setup', 1, 15),
+    (3, 'Premiers exercices', 2, 30),
+    (3, 'Mise en production', 3, 25),
+    (4, 'Comprendre la structure', 1, 20),
+    (4, 'Bonnes pratiques', 2, 30),
+    (4, 'Atelier final', 3, 50),
+    (5, 'Présentation du module', 1, 10),
+    (5, 'Techniques avancées', 2, 40),
+    (5, 'Évaluation pratique', 3, 30),
+    (6, 'Démarrage rapide', 1, 15),
+    (6, 'Fonctionnalités clés', 2, 35),
+    (6, 'Synthèse et quiz', 3, 20);
+
+INSERT INTO
+    enrollments (user_id, cours_id, progression)
+VALUES
+    (2, 1, 100),
+    (2, 2, 60),
+    (2, 3, 20),
+    (2, 4, 0),
+    (3, 1, 80),
+    (3, 2, 40),
+    (3, 5, 10),
+    (4, 1, 50),
+    (4, 3, 30),
+    (4, 6, 0),
+    (5, 2, 100),
+    (5, 4, 75),
+    (5, 5, 25),
+    (6, 3, 90),
+    (6, 6, 45),
+    (7, 4, 10),
+    (7, 5, 0),
+    (8, 1, 20),
+    (9, 2, 0),
+    (9, 6, 15);
