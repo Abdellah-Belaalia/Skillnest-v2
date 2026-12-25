@@ -1,15 +1,12 @@
 <?php
-// 1. Connexion m3a MySQL
 require_once __DIR__ . '/config/database.php';
 
-// 2. Qra w validi $_GET['id'] men l'URL
 if (!isset($_GET['id']) || !ctype_digit($_GET['id'])) {
     http_response_code(400);
     exit('ID de cours invalide.');
 }
 $coursId = (int)$_GET['id'];
 
-// 3. Jib détail dyal l'cours (ligne wa7da -> fetch())
 $stmt = $pdo->prepare("
     SELECT
         c.cours_id,
@@ -36,13 +33,11 @@ $stmt = $pdo->prepare("
 $stmt->execute([$coursId]);
 $cours = $stmt->fetch();
 
-// 4. Scénario: cours ma kaynch ola mazal 'brouillon'
 if (!$cours) {
     http_response_code(404);
     exit('Cours introuvable.');
 }
 
-// 5. Jib les leçons dyal had l'cours (liste -> fetchAll())
 $stmtLessons = $pdo->prepare("
     SELECT titre, position, duree_lecon
     FROM lessons
