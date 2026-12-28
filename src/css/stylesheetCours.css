@@ -18,21 +18,10 @@ body {
   border-radius: 4px;
   font-size: 0.85rem;
 }
-.meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
-  background: #f8f9fa;
-  padding: 1rem;
-  border-radius: 8px;
-  margin: 1rem 0;
-}
-ol.lessons {
-  padding-left: 1.25rem;
-}
-ol.lessons li {
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #eee;
-  display: flex;
-  justify-content: space-between;
-}
+.lessons li { padding: 0.5rem 0; }
+.site-header { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin-bottom: 2rem; padding-bottom: .75rem; border-bottom: 1px solid #ddd; }
+.site-header nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.site-header a { color: #0756a5; text-decoration: none; }
+.inline-form { display: inline; margin: 0; }
+button { padding: .5rem .8rem; cursor: pointer; }
+.message { padding: .6rem; background: #f1f5ff; border: 1px solid #ccd8f0; }

@@ -1,157 +1,96 @@
-# SkillNest — Base de données E-learning (MySQL 8 & Docker)
+# SkillNest V2
 
-Projet individuel de conception, implémentation et interrogation d'une base de données relationnelle pour **SkillNest**, une plateforme de cours en ligne.
+SkillNest est un petit site de cours en ligne réalisé pour apprendre PHP, MySQL et les relations entre les tables.
 
----
+## Lancer le projet
 
-## 1. Objectifs du projet
+1. Démarre Docker Desktop.
+2. Ouvre PowerShell dans le dossier du projet.
+3. Lance :
 
-- Modéliser une base de données relationnelle (`1:N`) avec **DBML** (`dbdiagram.io`).
-- Déployer un serveur **MySQL 8** dans un conteneur **Docker** et le piloter en ligne de commande.
-- Implémenter le schéma avec des contraintes d'intégrité strictes (`PK`, `FK`, `UNIQUE`, `NOT NULL`, `DEFAULT`, `CHECK`).
-- Alimenter la base, effectuer des opérations **CRUD** sécurisées et tester les contraintes d'intégrité.
-- Rédiger des requêtes de **filtrage**, de **tri** et de **statistiques** (`GROUP BY`, `HAVING`, `CASE`).
+```powershell
+docker compose up --build
+```
 
----
+4. Ouvre http://localhost:8080.
 
-## 2. Structure du dépôt
+Docker crée la base et charge les exemples depuis `sql/schema.sql` et `sql/seed.sql` au premier démarrage. Pour arrêter le projet, fais `Ctrl+C`, puis `docker compose down`.
+
+Si tu as déjà démarré une ancienne version et que tu veux recharger toutes les données de départ, `docker compose down -v` supprime aussi le volume MySQL et toutes ses données. Utilise cette commande seulement si tu acceptes de remettre la base à zéro.
+
+## Ce que le site permet de faire
+
+- Un visiteur voit les cours publiés, filtre par catégorie et ouvre un cours pour voir ses leçons.
+- Un visiteur peut créer un compte puis se connecter.
+- Un apprenant connecté peut s’inscrire une seule fois à un cours et voir ses inscriptions dans **Mes cours**.
+- Un administrateur peut ajouter un cours, modifier un cours et publier un brouillon.
+
+Pour créer un administrateur de démonstration, crée d’abord un compte sur le site. Puis lance cette commande en remplaçant l’adresse par celle du compte :
+
+```powershell
+docker compose exec db mysql -u root -proot skillnest_db -e "UPDATE users SET role_user = 'admin' WHERE email = 'ton-adresse@example.com';"
+```
+
+Déconnecte-toi puis reconnecte-toi pour que le site recharge le rôle.
+
+## Les fichiers à connaître
+
+- `src/index.php` : catalogue et filtre par catégorie.
+- `src/cours.php` : détail du cours, ses leçons et le bouton d’inscription.
+- `src/register.php` et `src/login.php` : création de compte et connexion.
+- `src/mes-cours.php` : cours suivis par l’apprenant.
+- `src/admin.php`, `src/ajouter-cours.php` et `src/modifier-cours.php` : pages administrateur.
+- `src/config/database.php` : connexion PDO, utilisée avec `require_once`.
+- `sql/schema.sql` : création des tables et contraintes.
+- `sql/seed.sql` : données de démonstration.
+- `sql/queries.sql` : jointures et statistiques.
+- `sql/erreur.sql` : exemples de double inscription et de progression invalide.
+- `sql/crud.sql` : exemples d’ajout, modification et suppression.
+- `ERD/ERD_code.text` : source du diagramme relationnel; `ERD/Skillnest-v2.png` : son image.
+- `docs/source-code.text` et `docs/diagramme de cas d'utilisation.png` : diagramme des trois acteurs.
+
+## Pourquoi le nombre d’inscrits n’est pas stocké dans `courses`
+
+Dans l’ancienne version, un champ comme `students_count` ou `nombre_inscrit` peut contenir le nombre d’apprenants. Mais il faut alors penser à le modifier à chaque inscription et désinscription. Si on l’oublie, le total devient faux.
+
+Dans cette version, l’inscription existe une seule fois dans `enrollments`. Le nombre réel se calcule avec `COUNT(enroll_id)`. La requête qui compte les cours utilise un `LEFT JOIN`, donc un cours avec zéro inscription apparaît aussi.
+
+## Contraintes importantes
+
+- Une catégorie a plusieurs cours (`1:N`). Un cours a plusieurs leçons (`1:N`).
+- Un apprenant peut suivre plusieurs cours et un cours peut avoir plusieurs apprenants (`N:N` via `enrollments`).
+- `users.email` est unique.
+- `lessons` interdit deux leçons à la même position dans un cours. Si le cours est supprimé, ses leçons le sont aussi (`ON DELETE CASCADE`).
+- `enrollments` interdit une deuxième inscription du même apprenant au même cours (`UNIQUE (user_id, cours_id)`).
+- Un cours qui a des inscriptions ne peut pas être supprimé (`ON DELETE RESTRICT`).
+- La progression doit rester entre 0 et 100.
+
+Le jeu de données contient un compte admin, huit comptes apprenants, trois leçons pour chacun des six premiers cours, et vingt inscriptions. Les mots de passe enregistrés dans `users` sont des empreintes, pas du texte lisible. La page de création utilise `password_hash()`.
+
+## Vérifier les requêtes préparées
+
+Pour tester la connexion, entre `' OR '1'='1` comme adresse e-mail. Le site doit afficher le message d’identifiants incorrects, sans ouvrir de session.
+
+Pour tester l’identifiant du cours, ouvre une adresse de ce type :
 
 ```text
-Skillnest/
-├── captures/                # Captures SHOW TABLES / DESCRIBE
-├── ERD/                    
-│   ├── erd.png              # Export du diagramme ERD (dbdiagram.io)
-│   └── ERD_code.text        # Code source de diagram ERD
-├── schema.sql               # Création de la base, des tables et des contraintes (DDL)
-├── seed.sql                 # Jeu de données initial (catégories et cours)
-├── crud.sql                 # Opérations CRUD sécurisées et tests d'erreurs commentés (DML)
-├── queries.sql              # Requêtes de recherche, filtres et statistiques (DQL)
-└── README.md                # Documentation du projet
+http://localhost:8080/cours.php?id=' OR '1'='1
 ```
 
----
+La page répond que l’identifiant est invalide. Le code vérifie l’identifiant puis utilise `prepare()` et `execute()` pour lire le cours.
 
-## 3. Architecture & Modélisation (Jour 1)
+Tu peux enregistrer les captures de ces deux essais dans `captures/` et les montrer avec les fichiers `src/login.php` et `src/cours.php`.
 
-La base **`skillnest_db`** repose sur deux tables reliées par une relation **One-to-Many (`1:N`)** : une catégorie peut contenir plusieurs cours, et chaque cours appartient à une seule catégorie existante.
+## Git
 
+L’historique du dépôt utilise des messages courts comme `feat:`. Pour continuer dans le même style, garde les changements petits et utilise `feat:` pour une fonction, `fix:` pour une correction et `docs:` pour la documentation.
 
-### Tables
+## Démo des erreurs SQL
 
-- **`catégories`**
-  - `catégorie_id` (`INT`, `PK`, `AUTO_INCREMENT`)
-  - `nom` (`VARCHAR(50)`, `NOT NULL`, `UNIQUE`)
-  - `description_catégorie` (`VARCHAR(150)`, `NULL`)
-  - `date_creation` (`DATE`, `NOT NULL`, `DEFAULT (CURRENT_DATE)`)
+`sql/erreur.sql` contient volontairement des requêtes invalides. La double inscription déclenche l’erreur `1062` (contrainte UNIQUE). La progression `120` déclenche l’erreur `3819` (contrainte CHECK). Ces exemples se lancent manuellement et ne sont pas chargés par Docker au démarrage.
 
-- **`courses`**
-  - `cours_id` (`INT`, `PK`, `AUTO_INCREMENT`)
-  - `titre` (`VARCHAR(100)`, `NOT NULL`)
-  - `cours_description` (`TEXT`, `NOT NULL`)
-  - `formateur` (`VARCHAR(100)`, `NOT NULL`)
-  - `niveau` (`ENUM('débutant', 'intermédiaire', 'avancé')`, `NOT NULL`)
-  - `langue` (`ENUM('fr', 'ar', 'en')`, `NOT NULL`, `DEFAULT 'fr'`)
-  - `duree_heure` (`DECIMAL(8,2)`, `NOT NULL`, `CHECK > 0`)
-  - `prix` (`DECIMAL(8,2)`, `NOT NULL`, `DEFAULT 0.00`, `CHECK >= 0`)
-  - `note_cours` (`DECIMAL(10,2)`, `NULL`, `CHECK >= 0 AND <= 5`)
-  - `nombre_inscrit` (`INT`, `NOT NULL`, `DEFAULT 0`, `CHECK >= 0`)
-  - `etat` (`ENUM('publie', 'brouillon')`, `NOT NULL`, `DEFAULT 'brouillon'`)
-  - `date_publication` (`DATE`, `NULL`)
-  - `catégorie_id` (`INT`, `NOT NULL`, `FK` → `catégories.catégorie_id`)
-
-### Contraintes d'intégrité
-
-- **Clé étrangère (`fk_course_catégorie`)** : `ON DELETE RESTRICT`, `ON UPDATE CASCADE`.
-- **Contraintes `CHECK`** (actives sous MySQL 8) :
-  - `courses_chk_1` : `duree_heure > 0`
-  - `courses_chk_2` : `prix >= 0`
-  - `courses_chk_3` : `note_cours >= 0 AND note_cours <= 5`
-  - `courses_chk_4` : `nombre_inscrit >= 0`
-
----
-
-## 4. Installation & Exécution avec Docker (Jour 2)
-
-### Prérequis
-- [Docker](https://www.docker.com/) installé et démarré.
-
-### 1. Lancer le conteneur MySQL 8
-
-```bash
-docker run -d \
-  --name skillnest_db \
-  -e MYSQL_ROOT_PASSWORD=root \
-  -p 3306:3306 \
-  mysql:8.0
-```
-
-### 2. Exécuter les scripts SQL dans l'ordre
-
-Depuis le dossier du projet (**PowerShell** sur Windows) :
+Pour afficher toutes les erreurs du fichier dans PowerShell, même après la première requête invalide :
 
 ```powershell
-Get-Content .\schema.sql  -Raw -Encoding UTF8 | docker exec -i skillnest_db mysql -u root -proot --default-character-set=utf8mb4
-Get-Content .\seed.sql    -Raw -Encoding UTF8 | docker exec -i skillnest_db mysql -u root -proot --default-character-set=utf8mb4
-Get-Content .\crud.sql    -Raw -Encoding UTF8 | docker exec -i skillnest_db mysql -u root -proot --default-character-set=utf8mb4
-Get-Content .\queries.sql -Raw -Encoding UTF8 | docker exec -i skillnest_db mysql -u root -proot --default-character-set=utf8mb4
+Get-Content .\sql\erreur.sql -Raw -Encoding UTF8 | docker compose exec -T db mysql --force -u root -proot --default-character-set=utf8mb4 skillnest_db
 ```
-
-*(L'option `--default-character-set=utf8mb4` assure la bonne prise en charge des accents présents dans les noms et les `ENUM`.)*
-
-### 3. Vérifier la structure de la base
-
-```powershell
-docker exec -it skillnest_db mysql -u root -proot --default-character-set=utf8mb4 -e "USE skillnest_db; SHOW TABLES; DESCRIBE catégories; DESCRIBE courses; SHOW CREATE TABLE courses;"
-```
-
----
-
-## 5. Jeu de données & Opérations CRUD (Jour 3)
-
-### `seed.sql`
-Contient le jeu de données initial (catégories et 25 cours couvrant les différents niveaux, langues, formateurs, cours gratuits et brouillons).
-
-### `crud.sql`
-- Ajout d'un nouveau cours dans une catégorie existante (`INSERT INTO`).
-- Publication d'un brouillon avec la date du jour (`CURRENT_DATE`).
-- Incrémentation du nombre d'inscrits (`nombre_inscrit = nombre_inscrit + 1`).
-- Réduction de 20 % sur les prix d'une catégorie (`prix = prix * 0.8`).
-- Suppression ciblée d'un cours (`DELETE`).
-- Chaque `UPDATE` et `DELETE` est précédé d'un `SELECT` utilisant la même clause `WHERE`.
-
-### Tests de contraintes documentés (commentés dans `crud.sql`)
-
-| Test tenté | Contrainte déclenchée | Code d'erreur MySQL | Explication |
-| :--- | :--- | :--- | :--- |
-| Suppression d'une catégorie liée à des cours | `FOREIGN KEY` (`ON DELETE RESTRICT`) | `ERROR 1451` | Impossible de supprimer une ligne parent tant que des cours y font référence. |
-| Insertion d'un cours avec `duree_heure = 0.00` | `CHECK` (`courses_chk_1`) | `ERROR 3819` | La durée doit être strictement supérieure à 0. |
-| Insertion d'un nom de catégorie déjà existant | `UNIQUE` (`catégories.nom`) | `ERROR 1062` | Deux catégories ne peuvent pas porter le même nom. |
-
----
-
-## 6. Requêtes de filtrage & Statistiques (Jours 4 & 5)
-
-Le fichier **`queries.sql`** regroupe :
-
-- **Affichage et filtres combinés** (`SELECT`, `WHERE`, `AND`) : catalogue complet, cours publiés, gratuits, niveau `débutant`, langue `fr`.
-- **Recherche avancée** :
-  - `BETWEEN` pour filtrer une plage de prix (`100` à `300` DH).
-  - `LIKE 'Java'` pour rechercher un mot-clé dans le titre.
-  - `IN ('ar', 'en')` pour cibler plusieurs langues.
-- **Tri et limitation** :
-  - `ORDER BY date_publication DESC` (du plus récent au plus ancien).
-  - `WHERE note_cours IS NOT NULL ORDER BY note_cours DESC LIMIT 5` (Top 5 des mieux notés).
-- **Déduplication et valeurs nulles** :
-  - `DISTINCT formateur` pour la liste des formateurs sans doublon.
-  - `IS NULL` pour identifier les cours sans note.
-- **Agrégations et regroupements** :
-  - Statistiques globales avec `COUNT`, `ROUND(AVG(...), 2)`, `MIN`, `MAX`, `SUM` et expressions conditionnelles `CASE WHEN`.
-  - Nombre de cours par niveau (`GROUP BY niveau`).
-  - Total des inscrits par formateur trié par ordre décroissant (`GROUP BY formateur ORDER BY ... DESC`).
-  - Formateurs ayant publié au moins 3 cours (`WHERE etat = 'publie' GROUP BY formateur HAVING COUNT(*) >= 3`).
-
----
-
-## 7. Auteur
-
-Projet réalisé dans le cadre du sprint SQL / Bases de données relationnelles.

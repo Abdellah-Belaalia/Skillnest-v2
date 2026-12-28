@@ -1,7 +1,7 @@
 Enum niveau_enum {
-  debutant
-  intermediaire
-  avance
+  "débutant"
+  "intermédiaire"
+  "avancé"
 }
 
 Enum langue_enum {
@@ -10,45 +10,44 @@ Enum langue_enum {
   en
 }
 
-Enum status_enum {
+Enum etat_enum {
   publie
   brouillon
 }
 
-Enum role_enum {
+Enum role_user_enum {
   apprenant
   admin
 }
 
-Table categories {
-  category_id integer [pk, increment]
+Table "catégories" {
+  "catégorie_id" int [pk, increment]
   nom varchar(50) [not null, unique]
-  description text [null]
+  "description_catégorie" varchar(150)
   date_creation date [not null, default: `CURRENT_DATE`]
 }
 
 Table courses {
-  cours_id integer [pk, increment]
+  cours_id int [pk, increment]
   titre varchar(100) [not null]
-  description text [not null]
+  cours_description text [not null]
   formateur varchar(100) [not null]
   niveau niveau_enum [not null]
-  langue langue_enum [default: 'fr', not null]
-  duree_heure int [not null, note: 'CHECK duree_heure > 0']
-  prix decimal(10,2) [not null, default: 0, note: 'CHECK prix >= 0']
-  note_cours decimal(2,1) [null, note: 'CHECK note_cours >= 0 AND note_cours <= 5']
-  nombre_inscrit int [not null, default: 0, note: 'CHECK nombre_inscrit >= 0']
-  statut status_enum [not null, default: 'brouillon']
-  date_publication date [null]
-  category_id int [not null]
+  langue langue_enum [not null, default: 'fr']
+  duree_heure decimal(8,2) [not null, note: 'CHECK duree_heure > 0']
+  prix decimal(8,2) [not null, default: 0, note: 'CHECK prix >= 0']
+  note_cours decimal(2,1) [note: 'CHECK note_cours BETWEEN 0 AND 5']
+  etat etat_enum [not null, default: 'brouillon']
+  date_publication date
+  "catégorie_id" int [not null]
 }
 
 Table lessons {
-  lecon_id integer [pk, increment]
+  lecon_id int [pk, increment]
   titre varchar(100) [not null]
   position int [not null, note: 'CHECK position > 0']
   duree_lecon int [not null, note: 'CHECK duree_lecon > 0']
-  cours_id integer [not null]
+  cours_id int [not null]
 
   indexes {
     (cours_id, position) [unique]
@@ -58,10 +57,10 @@ Table lessons {
 Table users {
   user_id int [pk, increment]
   nom varchar(100) [not null]
-  email varchar(200) [not null, unique]
-  mot_pass varchar(250) [not null]
-  role role_enum [default: 'apprenant', not null]
-  date_compte datetime [not null, default: `CURRENT_TIMESTAMP`]
+  email varchar(150) [not null, unique]
+  password_hash varchar(255) [not null]
+  role_user role_user_enum [not null, default: 'apprenant']
+  date_compte date [not null, default: `CURRENT_DATE`]
 }
 
 Table enrollments {
@@ -76,7 +75,7 @@ Table enrollments {
   }
 }
 
-Ref: categories.category_id < courses.category_id [delete: restrict, update: cascade]
-Ref: courses.cours_id < lessons.cours_id [delete: cascade]
-Ref: users.user_id < enrollments.user_id [delete: cascade]
-Ref: courses.cours_id < enrollments.cours_id [delete: restrict]
+Ref: courses."catégorie_id" > "catégories"."catégorie_id" [delete: restrict, update: cascade]
+Ref: lessons.cours_id > courses.cours_id [delete: cascade]
+Ref: enrollments.cours_id > courses.cours_id [delete: restrict]
+Ref: enrollments.user_id > users.user_id [delete: cascade]
