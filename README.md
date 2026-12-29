@@ -39,7 +39,7 @@ Déconnecte-toi puis reconnecte-toi pour que le site recharge le rôle.
 - `src/cours.php` : détail du cours, ses leçons et le bouton d’inscription.
 - `src/register.php` et `src/login.php` : création de compte et connexion.
 - `src/mes-cours.php` : cours suivis par l’apprenant.
-- `src/admin.php`, `src/ajouter-cours.php` et `src/modifier-cours.php` : pages administrateur.
+- `src/admin/`, `src/ajouter-cours.php` et `src/modifier-cours.php` : pages administrateur.
 - `src/config/database.php` : connexion PDO, utilisée avec `require_once`.
 - `sql/schema.sql` : création des tables et contraintes.
 - `sql/seed.sql` : données de démonstration.

@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $date = $etat === 'publie' ? date('Y-m-d') : null;
             $stmt = $pdo->prepare('INSERT INTO courses (titre, cours_description, formateur, niveau, langue, duree_heure, prix, etat, date_publication, catégorie_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
             $stmt->execute([$titre, $description, $formateur, $niveau, $langue, $duree, $prix, $etat, $date, $categorieId]);
-            header('Location: admin.php');
+            header('Location: admin/');
             exit;
         }
     }
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </select></label>
         <button type="submit">Enregistrer</button>
     </form>
-    <p><a href="admin.php">Retour à l'administration</a></p>
+    <p><a href="admin/">Retour à l'administration</a></p>
 </body>
 
 </html>

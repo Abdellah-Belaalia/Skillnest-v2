@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $update = $pdo->prepare('UPDATE courses SET titre = ?, cours_description = ?, formateur = ?, niveau = ?, langue = ?, duree_heure = ?, prix = ?, catégorie_id = ?, etat = ?, date_publication = ? WHERE cours_id = ?');
             $update->execute([$titre, $description, $formateur, $niveau, $langue, $duree, $prix, $categorieId, $etat, $date, $coursId]);
-            header('Location: admin.php');
+            header('Location: admin/');
             exit;
         }
     }
@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </select></label>
         <button type="submit">Enregistrer</button>
     </form>
-    <p><a href="admin.php">Retour à l'administration</a></p>
+    <p><a href="admin/">Retour à l'administration</a></p>
 </body>
 
 </html>
