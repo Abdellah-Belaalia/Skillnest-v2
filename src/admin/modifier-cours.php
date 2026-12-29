@@ -1,9 +1,9 @@
 <?php
-require_once __DIR__ . '/config/database.php';
-require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/session.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role_user'] !== 'admin') {
-    header('Location: login.php');
+    header('Location: ../login.php');
     exit;
 }
 
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $update = $pdo->prepare('UPDATE courses SET titre = ?, cours_description = ?, formateur = ?, niveau = ?, langue = ?, duree_heure = ?, prix = ?, catégorie_id = ?, etat = ?, date_publication = ? WHERE cours_id = ?');
             $update->execute([$titre, $description, $formateur, $niveau, $langue, $duree, $prix, $categorieId, $etat, $date, $coursId]);
-            header('Location: admin/');
+            header('Location: index.php');
             exit;
         }
     }
@@ -65,11 +65,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>Modifier un cours</title>
-    <link rel="stylesheet" href="css/stylesheetIndex.css">
+    <link rel="stylesheet" href="../css/stylesheetIndex.css">
 </head>
 
 <body>
-    <?php require __DIR__ . '/includes/header.php'; ?>
+    <?php require __DIR__ . '/../includes/header.php'; ?>
     <h1>Modifier le cours</h1>
     <?php if ($message !== ''): ?>
         <p class="message"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </select></label>
         <button type="submit">Enregistrer</button>
     </form>
-    <p><a href="admin/">Retour à l'administration</a></p>
+    <p><a href="index.php">Retour à l'administration</a></p>
 </body>
 
 </html>
