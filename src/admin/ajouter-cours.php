@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>Ajouter un cours</title>
-    <link rel="stylesheet" href="../css/stylesheetIndex.css">
+    <link rel="stylesheet" href="/css/stylesheetIndex.css">
 </head>
 
 <body>
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </select></label>
         <button type="submit">Enregistrer</button>
     </form>
-    <p><a href="index.php">Retour à l'administration</a></p>
+    <p><a href="/admin/">Retour à l'administration</a></p>
 </body>
 
 </html>

@@ -11,16 +11,16 @@ $courses = $pdo->query("SELECT cours_id, titre, etat FROM courses ORDER BY titre
 ?>
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><title>Administration - SkillNest</title><link rel="stylesheet" href="../css/stylesheetIndex.css"></head>
+<head><meta charset="UTF-8"><title>Administration - SkillNest</title><link rel="stylesheet" href="/css/stylesheetIndex.css"></head>
 <body>
     <?php require __DIR__ . '/../includes/header.php'; ?>
     <h1>Administration des cours</h1>
-    <p><a class="btn" href="ajouter-cours.php">Ajouter un cours</a></p>
+    <p><a class="btn" href="/admin/ajouter-cours.php">Ajouter un cours</a></p>
     <?php foreach ($courses as $course): ?>
         <article class="card">
             <h2><?= htmlspecialchars($course['titre'], ENT_QUOTES, 'UTF-8') ?></h2>
             <p>État : <?= htmlspecialchars($course['etat'], ENT_QUOTES, 'UTF-8') ?></p>
-            <a href="modifier-cours.php?id=<?= (int) $course['cours_id'] ?>">Modifier le cours</a>
+            <a href="/admin/modifier-cours.php?id=<?= (int) $course['cours_id'] ?>">Modifier le cours</a>
         </article>
     <?php endforeach; ?>
 </body>

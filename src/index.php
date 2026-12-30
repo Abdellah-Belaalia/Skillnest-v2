@@ -24,7 +24,7 @@ $courses = $stmt->fetchAll();
 <head>
     <meta charset="UTF-8">
     <title>SkillNest - Catalogue</title>
-    <link rel="stylesheet" href="css/stylesheetIndex.css">
+    <link rel="stylesheet" href="/css/stylesheetIndex.css">
 </head>
 <body>
     <?php require __DIR__ . '/includes/header.php'; ?>
@@ -50,7 +50,7 @@ $courses = $stmt->fetchAll();
                     <p>Niveau : <?= htmlspecialchars($course['niveau'], ENT_QUOTES, 'UTF-8') ?></p>
                     <p>Prix : <?= (float) $course['prix'] === 0.0 ? 'Gratuit' : number_format((float) $course['prix'], 2) . ' DH' ?></p>
                     <p>Inscrits : <?= (int) $course['nb_inscrits'] ?></p>
-                    <a class="btn" href="cours.php?id=<?= (int) $course['cours_id'] ?>">Voir le cours</a>
+                    <a class="btn" href="/cours.php?id=<?= (int) $course['cours_id'] ?>">Voir le cours</a>
                 </article>
             <?php endforeach; ?>
         </div>

@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>Créer un compte - SkillNest</title>
-    <link rel="stylesheet" href="css/stylesheetIndex.css">
+    <link rel="stylesheet" href="/css/stylesheetIndex.css">
 </head>
 
 <body>

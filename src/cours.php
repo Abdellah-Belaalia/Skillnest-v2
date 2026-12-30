@@ -64,11 +64,11 @@ unset($_SESSION['message']);
 <head>
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($cours['titre'], ENT_QUOTES, 'UTF-8') ?> - SkillNest</title>
-    <link rel="stylesheet" href="css/stylesheetCours.css">
+    <link rel="stylesheet" href="/css/stylesheetCours.css">
 </head>
 <body>
     <?php require __DIR__ . '/includes/header.php'; ?>
-    <a class="back" href="index.php">← Retour au catalogue</a>
+    <a class="back" href="/index.php">← Retour au catalogue</a>
     <p><span class="badge"><?= htmlspecialchars($cours['categorie'], ENT_QUOTES, 'UTF-8') ?></span></p>
     <h1><?= htmlspecialchars($cours['titre'], ENT_QUOTES, 'UTF-8') ?></h1>
     <p><?= nl2br(htmlspecialchars($cours['cours_description'], ENT_QUOTES, 'UTF-8')) ?></p>
@@ -79,9 +79,9 @@ unset($_SESSION['message']);
 
     <?php if ($message !== ''): ?><p class="message"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
     <?php if ($isEnrolled): ?>
-        <p>Vous êtes inscrit. <a href="mes-cours.php">Voir mes cours</a></p>
+        <p>Vous êtes inscrit. <a href="/mes-cours.php">Voir mes cours</a></p>
     <?php elseif (!isset($_SESSION['user_id'])): ?>
-        <p><a href="login.php">Connectez-vous</a> pour vous inscrire à ce cours.</p>
+        <p><a href="/login.php">Connectez-vous</a> pour vous inscrire à ce cours.</p>
     <?php elseif ($_SESSION['role_user'] === 'apprenant'): ?>
         <form method="post"><button type="submit">S'inscrire à ce cours</button></form>
     <?php endif; ?>
